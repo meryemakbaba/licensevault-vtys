@@ -1,0 +1,194 @@
+@model LicenseManagementSystem.Models.License
+@{
+    ViewData["Title"] = SharedLocalizer["Lic_EditTitle"];
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["Lic_EditTitle"]</h1>
+        <div class="page-subtitle">@SharedLocalizer["Lic_EditSubtitle"] <strong style="color:var(--color-gold);">#@Model.LicenseId</strong></div>
+    </div>
+    <a asp-action="Index" class="btn-outline-surface">
+        <svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        @SharedLocalizer["Common_BackToList"]
+    </a>
+</div>
+
+<div class="form-card">
+    <form asp-action="Edit" method="post" id="editForm" novalidate>
+        <input type="hidden" asp-for="LicenseId" />
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label asp-for="CustomerId" class="form-label-custom">@SharedLocalizer["Common_Customer"]</label>
+                    <select asp-for="CustomerId" asp-items="ViewBag.CustomerId" class="form-control-custom"></select>
+                    <span asp-validation-for="CustomerId" class="field-validation-error"></span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label asp-for="ProviderId" class="form-label-custom">@SharedLocalizer["Common_Provider"]</label>
+                    <select id="providerSelect" asp-for="ProviderId" asp-items="ViewBag.ProviderId" class="form-control-custom"></select>
+                    <span asp-validation-for="ProviderId" class="field-validation-error"></span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label asp-for="ProductId" class="form-label-custom">@SharedLocalizer["Prod_ColName"]</label>
+                    <select id="productSelect" asp-for="ProductId" class="form-control-custom">
+                        <option value="">@SharedLocalizer["Prod_SelectProduct"]</option>
+                    </select>
+                    <div id="productError" class="date-validation-msg" style="display:none;"></div>
+                    <span asp-validation-for="ProductId" class="field-validation-error"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <div class="form-group">
+                    <label asp-for="LicenseKey" class="form-label-custom">@SharedLocalizer["Common_LicenseKey"]</label>
+                    <input asp-for="LicenseKey" class="form-control-custom" style="font-family:monospace;letter-spacing:0.05em;" />
+                    <span asp-validation-for="LicenseKey" class="field-validation-error"></span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label asp-for="SeatCount" class="form-label-custom">Koltuk / Seat</label>
+                    <input asp-for="SeatCount" class="form-control-custom" type="number" min="1" />
+                    <span asp-validation-for="SeatCount" class="field-validation-error"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="StartDate" class="form-label-custom">@SharedLocalizer["Common_StartDate"]</label>
+                    <input id="startDate" asp-for="StartDate" class="form-control-custom" type="date" value="@Model.StartDate.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="StartDate" class="field-validation-error"></span>
+                    <div id="startDateError" class="date-validation-msg" style="display:none;"></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="EndDate" class="form-label-custom">@SharedLocalizer["Common_EndDate"]</label>
+                    <input id="endDate" asp-for="EndDate" class="form-control-custom" type="date" value="@Model.EndDate.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="EndDate" class="field-validation-error"></span>
+                    <div id="endDateError"   class="date-validation-msg" style="display:none;"></div>
+                    <div id="dateRangeError" class="date-validation-msg" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-check-custom">
+                <input asp-for="IsActive" type="checkbox" />
+                <span>@SharedLocalizer["Common_ActiveLicense"]</span>
+            </label>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:28px;">
+            <button type="submit" class="btn-gold" id="submitBtn">
+                <svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                @SharedLocalizer["Common_SaveChanges"]
+            </button>
+            <a asp-action="Index" class="btn-outline-surface">@SharedLocalizer["Common_Cancel"]</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        const providerSelect = document.getElementById('providerSelect');
+        const productSelect  = document.getElementById('productSelect');
+        const productError   = document.getElementById('productError');
+        const startEl        = document.getElementById('startDate');
+        const endEl          = document.getElementById('endDate');
+        const startDateError = document.getElementById('startDateError');
+        const endDateError   = document.getElementById('endDateError');
+        const dateRangeError = document.getElementById('dateRangeError');
+
+        const requiredMsg    = '@Html.Raw(SharedLocalizer["Val_Required"])';
+        const dateRangeMsg   = '@Html.Raw(SharedLocalizer["Lic_DateRangeError"])';
+        const productReqMsg  = '@Html.Raw(SharedLocalizer["Lic_ProductRequired"])';
+        const selectProdText = '@Html.Raw(SharedLocalizer["Prod_SelectProduct"])';
+
+        function getAltInput(el) {
+            return el.nextElementSibling && el.nextElementSibling.classList.contains('flatpickr-input')
+                ? el.nextElementSibling : el;
+        }
+        function showErr(el, msg) { el.textContent = msg; el.style.display = 'block'; }
+        function hideErr(el)      { el.style.display = 'none'; }
+
+        function loadProducts(providerId, preselectId) {
+            fetch(`/Products/ByProvider/${providerId}`)
+                .then(r => r.json())
+                .then(products => {
+                    productSelect.innerHTML = `<option value="">${selectProdText}</option>`;
+                    products.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value       = p.productId;
+                        opt.textContent = p.name;
+                        if (preselectId && String(p.productId) === String(preselectId)) opt.selected = true;
+                        productSelect.appendChild(opt);
+                    });
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const savedProviderId = providerSelect.value;
+            const savedProductId  = '@(Model?.ProductId?.ToString() ?? "")';
+            if (savedProviderId) loadProducts(savedProviderId, savedProductId);
+        });
+
+        providerSelect.addEventListener('change', function () {
+            if (!this.value) return;
+            loadProducts(this.value, null);
+        });
+
+        function validateForm() {
+            let valid = true;
+
+            if (!productSelect.value) {
+                showErr(productError, productReqMsg); valid = false;
+            } else { hideErr(productError); }
+
+            if (!startEl.value || startEl.value === '0001-01-01') {
+                getAltInput(startEl).classList.add('date-error');
+                showErr(startDateError, requiredMsg); valid = false;
+            } else {
+                getAltInput(startEl).classList.remove('date-error');
+                hideErr(startDateError);
+            }
+
+            if (!endEl.value || endEl.value === '0001-01-01') {
+                getAltInput(endEl).classList.add('date-error');
+                showErr(endDateError, requiredMsg);
+                hideErr(dateRangeError); valid = false;
+            } else {
+                getAltInput(endEl).classList.remove('date-error');
+                hideErr(endDateError);
+
+                if (startEl.value && startEl.value >= endEl.value) {
+                    getAltInput(endEl).classList.add('date-error');
+                    showErr(dateRangeError, dateRangeMsg); valid = false;
+                } else {
+                    getAltInput(endEl).classList.remove('date-error');
+                    hideErr(dateRangeError);
+                }
+            }
+
+            return valid;
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (validateForm()) {
+                document.getElementById('editForm').submit();
+            }
+        });
+    </script>
+}

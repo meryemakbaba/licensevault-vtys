@@ -1,0 +1,71 @@
+@model IEnumerable<LicenseManagementSystem.Models.Provider>
+@{
+    ViewData["Title"] = SharedLocalizer["Prov_IndexTitle"];
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["Prov_IndexTitle"]</h1>
+        <div class="page-subtitle">@SharedLocalizer["Prov_IndexSubtitle"]</div>
+    </div>
+    <a asp-action="Create" class="btn-gold">
+        <svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        @SharedLocalizer["Prov_NewBtn"]
+    </a>
+</div>
+
+<div class="card-dark">
+    <div class="card-dark-header">
+        <h2 class="card-dark-title">@SharedLocalizer["Prov_AllProviders"]</h2>
+        <span style="font-size:0.8rem;color:var(--color-text-muted);">@Model.Count()</span>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+            <p>@SharedLocalizer["Prov_NoRecords"]</p>
+            <a asp-action="Create" class="btn-gold btn-gold-sm">@SharedLocalizer["Prov_AddFirst"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-dark-custom">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>@SharedLocalizer["Prov_ProviderName"]</th>
+                        <th>@SharedLocalizer["Common_Description"]</th>
+                        <th>@SharedLocalizer["Common_Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var provider in Model)
+                    {
+                        <tr>
+                            <td style="color:var(--color-text-muted);font-size:0.78rem;">@provider.ProviderId</td>
+                            <td style="font-weight:600;">@provider.ProviderName</td>
+                            <td style="color:var(--color-text-muted);max-width:360px;">
+                                @if (!string.IsNullOrEmpty(provider.Description))
+                                {
+                                    <span>@(provider.Description.Length > 80 ? provider.Description.Substring(0, 80) + "…" : provider.Description)</span>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <a asp-action="Details" asp-route-id="@provider.ProviderId" class="btn-info-custom">@SharedLocalizer["Common_Details"]</a>
+                                    <a asp-action="Edit" asp-route-id="@provider.ProviderId" class="btn-gold btn-gold-sm">@SharedLocalizer["Common_Edit"]</a>
+                                    <a asp-action="Delete" asp-route-id="@provider.ProviderId" class="btn-danger-custom btn-danger-custom-sm">@SharedLocalizer["Common_Delete"]</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

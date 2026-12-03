@@ -1,0 +1,92 @@
+@model LicenseManagementSystem.Models.Provider
+@{
+    ViewData["Title"] = SharedLocalizer["Prov_DetailsTitle"];
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["Prov_DetailsTitle"]</h1>
+        <div class="page-subtitle">@SharedLocalizer["Prov_Viewing"] <strong style="color:var(--color-gold);">@Model.ProviderName</strong></div>
+    </div>
+    <div style="display:flex;gap:10px;">
+        <a asp-action="Edit" asp-route-id="@Model.ProviderId" class="btn-gold btn-gold-sm">@SharedLocalizer["Common_Edit"]</a>
+        <a asp-action="Index" class="btn-outline-surface">@SharedLocalizer["Common_BackToList"]</a>
+    </div>
+</div>
+
+<div class="detail-card mb-4">
+    <div class="detail-header">
+        <span style="font-size:0.75rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.1em;">@SharedLocalizer["Prov_ProviderInfo"]</span>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">@SharedLocalizer["Prov_ProviderID"]</div>
+        <div class="detail-value" style="color:var(--color-text-muted);">#@Model.ProviderId</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">@SharedLocalizer["Prov_ProviderName"]</div>
+        <div class="detail-value" style="font-weight:600;">@Model.ProviderName</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">@SharedLocalizer["Common_Description"]</div>
+        <div class="detail-value" style="color:var(--color-text-muted);">
+            @if (!string.IsNullOrEmpty(Model.Description))
+            {
+                @Model.Description
+            }
+            else
+            {
+                <span>—</span>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.Licenses != null && Model.Licenses.Any())
+{
+    <div class="card-dark">
+        <div class="card-dark-header">
+            <h2 class="card-dark-title">@SharedLocalizer["Common_AssocLicenses"]</h2>
+            <span style="font-size:0.8rem;color:var(--color-text-muted);">@Model.Licenses.Count()</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table-dark-custom">
+                <thead>
+                    <tr>
+                        <th>@SharedLocalizer["Common_Customer"]</th>
+                        <th>@SharedLocalizer["Common_LicenseKey"]</th>
+                        <th>@SharedLocalizer["Common_StartDate"]</th>
+                        <th>@SharedLocalizer["Common_EndDate"]</th>
+                        <th>@SharedLocalizer["Common_Status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lic in Model.Licenses)
+                    {
+                        <tr>
+                            <td>@(lic.Customer?.CustomerName ?? "—")</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(lic.LicenseKey))
+                                {
+                                    <span class="license-key-mono">@lic.LicenseKey</span>
+                                }
+                                else { <span style="color:var(--color-text-muted);">—</span> }
+                            </td>
+                            <td>@lic.StartDate.ToString("MMM dd, yyyy")</td>
+                            <td>@lic.EndDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                @if (lic.IsActive)
+                                {
+                                    <span class="badge-active badge-success-custom">@SharedLocalizer["Common_Active"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-active badge-danger-custom">@SharedLocalizer["Common_Inactive"]</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

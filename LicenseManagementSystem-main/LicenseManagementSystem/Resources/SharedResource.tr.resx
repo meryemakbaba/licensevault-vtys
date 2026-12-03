@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Kenar Çubuğu Navigasyonu -->
+  <data name="Nav_Overview"    xml:space="preserve"><value>Genel Bakış</value></data>
+  <data name="Nav_Management"  xml:space="preserve"><value>Yönetim</value></data>
+  <data name="Nav_Dashboard"   xml:space="preserve"><value>Gösterge Paneli</value></data>
+  <data name="Nav_Customers"   xml:space="preserve"><value>Müşteriler</value></data>
+  <data name="Nav_Providers"   xml:space="preserve"><value>Tedarikçiler</value></data>
+  <data name="Nav_Licenses"    xml:space="preserve"><value>Lisanslar</value></data>
+
+  <!-- Gösterge Paneli -->
+  <data name="Dashboard_Title"           xml:space="preserve"><value>Gösterge Paneli</value></data>
+  <data name="Dashboard_Subtitle"        xml:space="preserve"><value>Lisans yönetim sisteminize gerçek zamanlı genel bakış</value></data>
+  <data name="Dashboard_ActiveCustomers" xml:space="preserve"><value>Aktif Müşteriler</value></data>
+  <data name="Dashboard_Providers"       xml:space="preserve"><value>Tedarikçiler</value></data>
+  <data name="Dashboard_ActiveLicenses"  xml:space="preserve"><value>Aktif Lisanslar</value></data>
+  <data name="Dashboard_Expiring"        xml:space="preserve"><value>30 Günde Sona Erecek</value></data>
+  <data name="Dashboard_AlertsTitle"     xml:space="preserve"><value>30 Gün İçinde Sona Erecek Lisanslar</value></data>
+  <data name="Dashboard_Alert"           xml:space="preserve"><value>Uyarı</value></data>
+  <data name="Dashboard_Alerts"          xml:space="preserve"><value>Uyarı</value></data>
+  <data name="Dashboard_AllClear"        xml:space="preserve"><value>Önümüzdeki 30 gün içinde sona erecek lisans yok. Her şey yolunda!</value></data>
+  <data name="Dashboard_ViewAll"         xml:space="preserve"><value>Tüm Lisansları Görüntüle</value></data>
+  <data name="Dashboard_ColCustomer"     xml:space="preserve"><value>Müşteri</value></data>
+  <data name="Dashboard_ColProvider"     xml:space="preserve"><value>Tedarikçi</value></data>
+  <data name="Dashboard_ColKey"          xml:space="preserve"><value>Lisans Anahtarı</value></data>
+  <data name="Dashboard_ColExpiry"       xml:space="preserve"><value>Bitiş Tarihi</value></data>
+  <data name="Dashboard_ColDays"         xml:space="preserve"><value>Kalan Gün</value></data>
+  <data name="Dashboard_ColAction"       xml:space="preserve"><value>İşlem</value></data>
+  <data name="Dashboard_Renew"           xml:space="preserve"><value>Yenile</value></data>
+  <data name="Dashboard_Day"             xml:space="preserve"><value>gün</value></data>
+  <data name="Dashboard_Days"            xml:space="preserve"><value>gün</value></data>
+</root>

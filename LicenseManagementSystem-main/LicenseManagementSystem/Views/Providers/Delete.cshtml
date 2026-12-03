@@ -1,0 +1,53 @@
+@model LicenseManagementSystem.Models.Provider
+@{
+    ViewData["Title"] = SharedLocalizer["Prov_DeleteTitle"];
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["Prov_DeleteTitle"]</h1>
+        <div class="page-subtitle">@SharedLocalizer["Common_CannotUndo"]</div>
+    </div>
+    <a asp-action="Index" class="btn-outline-surface">
+        <svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        @SharedLocalizer["Common_BackToList"]
+    </a>
+</div>
+
+@if (TempData["DeleteError"] != null)
+{
+    <div style="background:rgba(224,92,92,0.12);border:1px solid var(--color-danger);border-radius:8px;padding:14px 18px;margin-bottom:18px;color:var(--color-danger);font-size:0.88rem;">
+        ⚠️ @TempData["DeleteError"]
+    </div>
+}
+
+<div class="delete-card">
+    <div class="delete-warning">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+        <span class="delete-warning-text">@SharedLocalizer["Prov_DeleteWarning"]</span>
+    </div>
+
+    <div class="detail-card mb-4">
+        <div class="detail-row">
+            <div class="detail-label">@SharedLocalizer["Prov_ProviderName"]</div>
+            <div class="detail-value" style="font-weight:600;">@Model.ProviderName</div>
+        </div>
+        <div class="detail-row">
+            <div class="detail-label">@SharedLocalizer["Common_Description"]</div>
+            <div class="detail-value" style="color:var(--color-text-muted);">
+                @(string.IsNullOrEmpty(Model.Description) ? "—" : Model.Description)
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="ProviderId" />
+        <div style="display:flex;gap:12px;">
+            <button type="submit" class="btn-danger-custom">
+                <svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                @SharedLocalizer["Common_ConfirmDelete"]
+            </button>
+            <a asp-action="Index" class="btn-outline-surface">@SharedLocalizer["Common_Cancel"]</a>
+        </div>
+    </form>
+</div>

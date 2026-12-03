@@ -1,0 +1,62 @@
+@model LicenseManagementSystem.Models.Product
+@{
+    ViewData["Title"] = SharedLocalizer["Prod_NewTitle"];
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["Prod_NewTitle"]</h1>
+        <div class="page-subtitle">@SharedLocalizer["Prod_NewSubtitle"]</div>
+    </div>
+    <a asp-action="Index" class="btn-outline-surface">
+        <svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        @SharedLocalizer["Common_BackToList"]
+    </a>
+</div>
+
+<div class="form-card">
+    <form asp-action="Create" method="post">
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="ProviderId" class="form-label-custom">@SharedLocalizer["Common_Provider"]</label>
+                    <select asp-for="ProviderId" asp-items="ViewBag.ProviderId" class="form-control-custom">
+                        <option value="">@SharedLocalizer["Lic_SelectProvider"]</option>
+                    </select>
+                    <span asp-validation-for="ProviderId" class="field-validation-error"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="Name" class="form-label-custom">@SharedLocalizer["Prod_Name"]</label>
+                    <input asp-for="Name" class="form-control-custom"
+                           placeholder="e.g. Microsoft 365, Adobe Photoshop" />
+                    <span asp-validation-for="Name" class="field-validation-error"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description" class="form-label-custom">
+                @SharedLocalizer["Common_Description"]
+                <span style="font-weight:400;text-transform:none;letter-spacing:0;">@SharedLocalizer["Common_Optional"]</span>
+            </label>
+            <textarea asp-for="Description" class="form-control-custom" rows="3"
+                      placeholder="Short description of the product..."></textarea>
+            <span asp-validation-for="Description" class="field-validation-error"></span>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:28px;">
+            <button type="submit" class="btn-gold">
+                <svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                @SharedLocalizer["Prod_SaveBtn"]
+            </button>
+            <a asp-action="Index" class="btn-outline-surface">@SharedLocalizer["Common_Cancel"]</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

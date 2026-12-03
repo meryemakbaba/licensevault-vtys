@@ -1,0 +1,223 @@
+@using Microsoft.AspNetCore.Localization
+@{
+    var currentCulture = Context.Features.Get<IRequestCultureFeature>()
+                             ?.RequestCulture.Culture.TwoLetterISOLanguageName ?? "en";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<!DOCTYPE html>
+<html lang="@currentCulture">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — LicenseVault</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css" />
+    <!-- Flash-of-wrong-theme prevention: apply saved theme before first paint -->
+    <script>(function(){var t=localStorage.getItem('lv-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}());</script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <a class="sidebar-brand" asp-controller="Home" asp-action="Index">
+        <div class="sidebar-brand-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4a3 3 0 110 6 3 3 0 010-6zm0 14c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08A7.232 7.232 0 0112 19z"/>
+            </svg>
+        </div>
+        <div class="sidebar-brand-text">
+            <span class="sidebar-brand-title">LicenseVault</span>
+            <span class="sidebar-brand-subtitle">B2B Management</span>
+        </div>
+    </a>
+
+    <nav class="sidebar-nav">
+        <div class="sidebar-nav-section">@SharedLocalizer["Nav_Overview"]</div>
+        <a asp-controller="Home" asp-action="Index"
+           class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+            @SharedLocalizer["Nav_Dashboard"]
+        </a>
+
+        <div class="sidebar-nav-section">@SharedLocalizer["Nav_Management"]</div>
+        <a asp-controller="Customers" asp-action="Index"
+           class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Customers" ? "active" : "")">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            @SharedLocalizer["Nav_Customers"]
+        </a>
+        <a asp-controller="Providers" asp-action="Index"
+           class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Providers" ? "active" : "")">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+            @SharedLocalizer["Nav_Providers"]
+        </a>
+        <a asp-controller="Licenses" asp-action="Index"
+           class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Licenses" ? "active" : "")">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+            @SharedLocalizer["Nav_Licenses"]
+        </a>
+        <a asp-controller="Products" asp-action="Index"
+           class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Products" ? "active" : "")">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.34C18 2.01 15.99 0 13.66 0c-1.3 0-2.4.56-3.16 1.44L10 2.55l-.5-.99C8.74.56 7.64 0 6.34 0 4.01 0 2 2.01 2 4.66c0 .46.11.9.18 1.34H0v14c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6.34-4c1.23 0 2.34 1.01 2.34 2.66 0 .46-.08.9-.21 1.34h-4.3C11.17 5.56 11 5.12 11 4.66 11 3.01 12.43 2 13.66 2zM6.34 2C7.57 2 9 3.01 9 4.66c0 .46-.17.9-.49 1.34H4.21C4.08 5.56 4 5.12 4 4.66 4 3.01 5.11 2 6.34 2zM2 20V8h9v12H2zm11 0V8h9v12h-9z"/></svg>
+            @SharedLocalizer["Nav_Products"]
+        </a>
+        <a asp-controller="Mails" asp-action="Index"
+           class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Mails" ? "active" : "")">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            @SharedLocalizer["Nav_Mails"]
+        </a>
+        <a asp-controller="Reports" asp-action="Index"
+           class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Reports" ? "active" : "")">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v2H3V3zm0 4h12v2H3V7zm0 4h18v2H3v-2zm0 4h12v2H3v-2zm0 4h18v2H3v-2z"/></svg>
+            @SharedLocalizer["Nav_Reports"]
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div style="font-size:0.7rem;opacity:0.6;">v1.0.0 &mdash; LicenseVault</div>
+    </div>
+</aside>
+
+<div class="main-wrapper">
+    <header class="topbar">
+        <span class="topbar-title">@ViewData["Title"]</span>
+        <div class="topbar-right">
+            <!-- Gece/Gündüz Modu Toggle -->
+            <button class="theme-toggle" id="themeToggle" title="Gece/Gündüz modu" onclick="toggleTheme()">
+                <svg id="themeIconMoon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>
+                </svg>
+                <svg id="themeIconSun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                    <path d="M12 7a5 5 0 100 10A5 5 0 0012 7zm0-5a1 1 0 011 1v1a1 1 0 01-2 0V3a1 1 0 011-1zm0 17a1 1 0 011 1v1a1 1 0 01-2 0v-1a1 1 0 011-1zm9-9h1a1 1 0 010 2h-1a1 1 0 010-2H3a1 1 0 010 2H3a1 1 0 010-2zm2.12-5.3a1 1 0 010 1.41l-.71.71a1 1 0 01-1.41-1.41l.71-.71a1 1 0 011.41 0zm-14.84 0a1 1 0 011.41 0l.71.71a1 1 0 01-1.41 1.41l-.71-.71a1 1 0 010-1.41zm14.84 12.72a1 1 0 01-1.41 0l-.71-.71a1 1 0 011.41-1.41l.71.71a1 1 0 010 1.41zm-14.84 0a1 1 0 010-1.41l.71-.71a1 1 0 011.41 1.41l-.71.71a1 1 0 01-1.41 0z"/>
+                </svg>
+            </button>
+            <form asp-controller="Account" asp-action="Logout" method="post" style="margin:0;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="logout-btn" title="@SharedLocalizer["Login_Logout"]">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                    @SharedLocalizer["Login_Logout"]
+                </button>
+            </form>
+            <div class="lang-switcher">
+                <a asp-controller="Language" asp-action="Set"
+                   asp-route-culture="en"
+                   asp-route-returnUrl="@returnUrl"
+                   class="lang-btn @(currentCulture == "en" ? "lang-active" : "")">EN</a>
+                <span class="lang-sep">|</span>
+                <a asp-controller="Language" asp-action="Set"
+                   asp-route-culture="tr"
+                   asp-route-returnUrl="@returnUrl"
+                   class="lang-btn @(currentCulture == "tr" ? "lang-active" : "")">TR</a>
+            </div>
+        </div>
+    </header>
+    <style>
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: transparent;
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            color: var(--color-text-muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color .2s, color .2s;
+            margin-right: 12px;
+        }
+        .logout-btn:hover { border-color: var(--color-danger); color: var(--color-danger); }
+    </style>
+
+    <main class="main-content">
+        @RenderBody()
+    </main>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
+@if (currentCulture == "tr")
+{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/l10n/tr.js"></script>
+}
+@await RenderSectionAsync("Scripts", required: false)
+<script>
+    document.querySelectorAll('input[type="date"]').forEach(function(el) {
+        flatpickr(el, {
+            dateFormat:    "Y-m-d",
+            altInput:      true,
+            altFormat:     "d.m.Y",
+            allowInput:    true,
+            disableMobile: true,
+            prevArrow:     "‹",
+            nextArrow:     "›",
+            locale:        "@currentCulture",   // TR seçiliyse Türkçe, EN'de İngilizce
+            onReady: function(_, __, fp) {
+                fp.calendarContainer.classList.add('lv-cal');
+                // DateTime.MinValue (0001-01-01) = "tarih seçilmedi" → temizle
+                if (fp.input.value === '0001-01-01') {
+                    fp.clear();
+                }
+            },
+            onOpen: function(_, __, fp) {
+                // setTimeout(0): flatpickr kendi konumunu set ettikten SONRA override et
+                setTimeout(function() {
+                    var input     = fp.altInput || fp.input;
+                    var rect      = input.getBoundingClientRect();
+                    var scrollTop = window.pageYOffset  || document.documentElement.scrollTop;
+                    var scrollLeft= window.pageXOffset  || document.documentElement.scrollLeft;
+                    var cal       = fp.calendarContainer;
+                    var calW      = cal.offsetWidth || 268;
+
+                    // Sağ taşma kontrolü
+                    var left = rect.left + scrollLeft;
+                    if (rect.left + calW > window.innerWidth - 8) {
+                        left = Math.max(scrollLeft + 8, window.innerWidth + scrollLeft - calW - 8);
+                    }
+
+                    // position: absolute → döküman akışına göre, sayfayla birlikte kayar
+                    cal.style.position = 'absolute';
+                    cal.style.top      = (rect.bottom + scrollTop + 4) + 'px';
+                    cal.style.left     = left + 'px';
+                    cal.style.right    = 'auto';
+                    cal.style.bottom   = 'auto';
+
+                    // Takvim ekran dışındaysa sayfayı kaydır
+                    cal.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 0);
+            }
+        });
+    });
+</script>
+<script>
+    // ── Gece/Gündüz Modu ─────────────────────────────────────────────────
+    function toggleTheme() {
+        var html    = document.documentElement;
+        var isLight = html.getAttribute('data-theme') === 'light';
+        if (isLight) {
+            html.removeAttribute('data-theme');
+            localStorage.setItem('lv-theme', 'dark');
+        } else {
+            html.setAttribute('data-theme', 'light');
+            localStorage.setItem('lv-theme', 'light');
+        }
+        _syncThemeIcons();
+    }
+
+    function _syncThemeIcons() {
+        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        var moon = document.getElementById('themeIconMoon');
+        var sun  = document.getElementById('themeIconSun');
+        if (!moon || !sun) return;
+        moon.style.display = isLight ? 'none'  : 'block';
+        sun.style.display  = isLight ? 'block' : 'none';
+    }
+
+    // Sayfa yüklendiğinde ikonları kayıtlı temaya göre ayarla
+    _syncThemeIcons();
+</script>
+</body>
+</html>

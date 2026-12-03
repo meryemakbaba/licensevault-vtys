@@ -1,0 +1,301 @@
+@model LicenseManagementSystem.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = SharedLocalizer["Dashboard_Title"];
+    var today     = DateTime.Today;
+    var threshold = today.AddDays(30);
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["Dashboard_Title"]</h1>
+        <div class="page-subtitle">@SharedLocalizer["Dashboard_Subtitle"]</div>
+    </div>
+    <span style="font-size:0.8rem;color:var(--color-text-muted);">@DateTime.Now.ToString("dddd, MMMM dd yyyy")</span>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-gold">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">@Model.TotalActiveCustomers</div>
+                <div class="stat-label">@SharedLocalizer["Dashboard_ActiveCustomers"]</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-success">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">@Model.TotalActiveProviders</div>
+                <div class="stat-label">@SharedLocalizer["Dashboard_Providers"]</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-gold">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value">@Model.TotalActiveLicenses</div>
+                <div class="stat-label">@SharedLocalizer["Dashboard_ActiveLicenses"]</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon @(Model.ExpiringLicensesCount > 0 ? "stat-icon-danger" : "stat-icon-success")">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            </div>
+            <div class="stat-info">
+                <div class="stat-value" style="color:@(Model.ExpiringLicensesCount > 0 ? "var(--color-danger)" : "var(--color-success)");">@Model.ExpiringLicensesCount</div>
+                <div class="stat-label">@SharedLocalizer["Dashboard_Expiring"]</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.ProviderChartData.Any() || Model.ExpiryChartData.Any(d => d > 0))
+{
+    <div class="row g-4 mb-4">
+        @if (Model.ProviderChartData.Any())
+        {
+            <div class="col-lg-5">
+                <div class="card-dark" style="height:100%;">
+                    <div class="card-dark-header">
+                        <h2 class="card-dark-title">
+                            <svg style="width:14px;height:14px;vertical-align:middle;margin-right:6px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/><path d="M12 6v6l4 2-1 1.73-4.73-2.73V6z" style="display:none"/></svg>
+                            @SharedLocalizer["Dashboard_ProviderDistTitle"]
+                        </h2>
+                    </div>
+                    <div class="card-dark-body" style="display:flex;align-items:center;justify-content:center;padding:24px;">
+                        <canvas id="providerChart" style="max-height:280px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="@(Model.ProviderChartData.Any() ? "col-lg-7" : "col-12")">
+            <div class="card-dark" style="height:100%;">
+                <div class="card-dark-header">
+                    <h2 class="card-dark-title">
+                        <svg style="width:14px;height:14px;vertical-align:middle;margin-right:6px;" viewBox="0 0 24 24" fill="currentColor"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+                        @SharedLocalizer["Dashboard_ExpiryChartTitle"]
+                    </h2>
+                </div>
+                <div class="card-dark-body" style="padding:24px;">
+                    <canvas id="expiryChart" style="max-height:280px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+<div class="card-dark">
+    <div class="card-dark-header">
+        <h2 class="card-dark-title">
+            <svg style="width:15px;height:15px;vertical-align:middle;margin-right:8px;color:var(--color-warning);" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+            @SharedLocalizer["Dashboard_AlertsTitle"]
+        </h2>
+        @if (Model.ExpiringLicensesCount > 0)
+        {
+            <span class="badge-active badge-danger-custom">
+                @Model.ExpiringLicensesCount @(Model.ExpiringLicensesCount != 1 ? SharedLocalizer["Dashboard_Alerts"] : SharedLocalizer["Dashboard_Alert"])
+            </span>
+        }
+    </div>
+
+    @if (!Model.ExpiringLicenses.Any())
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <p>@SharedLocalizer["Dashboard_AllClear"]</p>
+            <a asp-controller="Licenses" asp-action="Index" class="btn-gold btn-gold-sm">@SharedLocalizer["Dashboard_ViewAll"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-dark-custom">
+                <thead>
+                    <tr>
+                        <th>@SharedLocalizer["Dashboard_ColCustomer"]</th>
+                        <th>@SharedLocalizer["Dashboard_ColProvider"]</th>
+                        <th>@SharedLocalizer["Dashboard_ColKey"]</th>
+                        <th>@SharedLocalizer["Dashboard_ColExpiry"]</th>
+                        <th>@SharedLocalizer["Dashboard_ColDays"]</th>
+                        <th>@SharedLocalizer["Dashboard_ColAction"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var license in Model.ExpiringLicenses)
+                    {
+                        var daysLeft = (license.EndDate - DateTime.Today).Days;
+                        <tr class="expiry-table-row">
+                            <td>@license.Customer?.CustomerName</td>
+                            <td>@license.Provider?.ProviderName</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(license.LicenseKey))
+                                {
+                                    <span class="license-key-mono">@license.LicenseKey</span>
+                                }
+                                else
+                                {
+                                    <span style="color:var(--color-text-muted);">—</span>
+                                }
+                            </td>
+                            <td>@license.EndDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <span class="days-chip @(daysLeft <= 7 ? "days-critical" : "days-warning")">
+                                    @daysLeft @(daysLeft != 1 ? SharedLocalizer["Dashboard_Days"] : SharedLocalizer["Dashboard_Day"])
+                                </span>
+                            </td>
+                            <td>
+                                <a asp-controller="Licenses" asp-action="Edit" asp-route-id="@license.LicenseId" class="btn-gold btn-gold-sm">@SharedLocalizer["Dashboard_Renew"]</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function () {
+    // ── Tema renklerini CSS değişkenlerinden oku ────────────────────────
+    var style   = getComputedStyle(document.documentElement);
+    var gold    = style.getPropertyValue('--color-gold').trim()       || '#D8B676';
+    var surface = style.getPropertyValue('--bg-surface').trim()       || '#0D223F';
+    var text    = style.getPropertyValue('--color-text').trim()       || '#CCD6F6';
+    var muted   = style.getPropertyValue('--color-text-muted').trim() || '#8892b0';
+    var success = style.getPropertyValue('--color-success').trim()    || '#2e7d5e';
+    var warning = style.getPropertyValue('--color-warning').trim()    || '#e6a817';
+    var danger  = style.getPropertyValue('--color-danger').trim()     || '#b84040';
+
+    // Renk paleti — altın, lacivert tonları, success, warning, danger
+    var palette = [
+        gold, '#4a7fb5', '#6baed6', success, warning, danger,
+        '#9ecae1', '#c6dbef', '#fd8d3c', '#fdae6b'
+    ];
+
+    var gridLine = 'rgba(255,255,255,0.05)';
+
+    Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+    Chart.defaults.font.size   = 12;
+
+    // ── Doughnut: Tedarikçi Dağılımı ───────────────────────────────────
+    var provCtx = document.getElementById('providerChart');
+    if (provCtx) {
+        var provLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ProviderChartLabels));
+        var provData   = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ProviderChartData));
+
+        new Chart(provCtx, {
+            type: 'doughnut',
+            data: {
+                labels: provLabels,
+                datasets: [{
+                    data: provData,
+                    backgroundColor: palette.slice(0, provLabels.length),
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                cutout: '78%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 18,
+                            boxWidth: 12,
+                            boxHeight: 12,
+                            borderRadius: 3,
+                            color: text,
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                var total = ctx.dataset.data.reduce(function(a, b){ return a + b; }, 0);
+                                var pct   = ((ctx.parsed / total) * 100).toFixed(1);
+                                return '  ' + ctx.label + ': ' + ctx.parsed + ' lisans (' + pct + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // ── Bar: Aylara Göre Biten Lisanslar ───────────────────────────────
+    var expCtx = document.getElementById('expiryChart');
+    if (expCtx) {
+        var expLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ExpiryChartLabels));
+        var expData   = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ExpiryChartData));
+
+        new Chart(expCtx, {
+            type: 'bar',
+            data: {
+                labels: expLabels,
+                datasets: [{
+                    label: '@Html.Raw(SharedLocalizer["Dashboard_ExpiryChartLabel"])',
+                    data: expData,
+                    backgroundColor: expData.map(function(v) {
+                        if (v === 0) return 'rgba(136,146,176,0.10)';
+                        if (v >= 5)  return danger  + 'bb';
+                        if (v >= 2)  return warning + 'bb';
+                        return gold + 'bb';
+                    }),
+                    borderColor: expData.map(function(v) {
+                        if (v === 0) return 'rgba(136,146,176,0.2)';
+                        if (v >= 5)  return danger;
+                        if (v >= 2)  return warning;
+                        return gold;
+                    }),
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    x: {
+                        grid:  { color: gridLine },
+                        ticks: { color: muted }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: muted, stepSize: 1, precision: 0 },
+                        grid:  { color: gridLine }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                return '  ' + ctx.parsed.y + ' lisans';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+}());
+</script>
+}

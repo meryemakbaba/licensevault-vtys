@@ -1,0 +1,267 @@
+@{
+    Layout = null;
+    var lang = Context.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>()
+                   ?.RequestCulture.Culture.TwoLetterISOLanguageName ?? "en";
+    bool isTr = lang == "tr";
+    bool hasError = ViewData["Error"] != null;
+    var returnUrl = ViewData["ReturnUrl"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="@lang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(isTr ? "Giriş Yap" : "Sign In") — LicenseVault</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--color-bg-deep, #0d1b2a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Dekoratif arka plan dairesi */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212,182,118,0.06) 0%, transparent 70%);
+            top: -150px;
+            right: -150px;
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(30,58,95,0.4) 0%, transparent 70%);
+            bottom: -100px;
+            left: -100px;
+            pointer-events: none;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 420px;
+            padding: 24px 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── Marka ── */
+        .login-brand {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+        .login-brand-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--color-gold, #D8B676);
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .login-brand-icon svg { width: 30px; height: 30px; fill: #0d1b2a; }
+        .login-brand-title {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #e8edf5;
+            letter-spacing: -0.02em;
+        }
+        .login-brand-sub {
+            display: block;
+            font-size: 0.78rem;
+            color: #6a7a99;
+            margin-top: 2px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* ── Kart ── */
+        .login-card {
+            background: var(--color-surface, #162035);
+            border: 1px solid var(--color-border, #1e3a5f);
+            border-radius: 16px;
+            padding: 36px 32px 32px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+        }
+
+        .login-heading {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #e8edf5;
+            margin: 0 0 6px;
+        }
+        .login-sub {
+            font-size: 0.8rem;
+            color: #6a7a99;
+            margin: 0 0 28px;
+        }
+
+        /* ── Hata ── */
+        .login-error {
+            background: rgba(180,30,30,0.15);
+            border: 1px solid rgba(200,60,60,0.35);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            color: #ff8080;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ── Form alanları ── */
+        .lf-group { margin-bottom: 18px; }
+        .lf-label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #8899bb;
+            margin-bottom: 7px;
+        }
+        .lf-input {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid #1e3a5f;
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: 0.92rem;
+            color: #e8edf5;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .lf-input:focus {
+            border-color: var(--color-gold, #D8B676);
+            box-shadow: 0 0 0 3px rgba(216,182,118,0.15);
+        }
+        .lf-input::placeholder { color: #3a5070; }
+
+        /* ── Submit butonu ── */
+        .lf-submit {
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px;
+            background: var(--color-gold, #D8B676);
+            color: #0d1b2a;
+            font-size: 0.92rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity .2s, transform .1s;
+        }
+        .lf-submit:hover  { opacity: .88; }
+        .lf-submit:active { transform: scale(0.98); }
+
+        /* ── Dil değiştirici ── */
+        .lang-row {
+            text-align: center;
+            margin-top: 22px;
+        }
+        .lang-row a {
+            font-size: 0.75rem;
+            color: #4a6080;
+            text-decoration: none;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: color .2s;
+        }
+        .lang-row a:hover { color: var(--color-gold, #D8B676); }
+        .lang-row .lang-active { color: var(--color-gold, #D8B676); font-weight: 700; }
+        .lang-sep { color: #2a3a55; margin: 0 2px; font-size: 0.7rem; }
+    </style>
+</head>
+<body>
+<div class="login-wrapper">
+
+    <!-- Marka -->
+    <div class="login-brand">
+        <div class="login-brand-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4a3 3 0 110 6 3 3 0 010-6zm0 14c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08A7.232 7.232 0 0112 19z"/>
+            </svg>
+        </div>
+        <span class="login-brand-title">LicenseVault</span>
+        <span class="login-brand-sub">B2B Management</span>
+    </div>
+
+    <!-- Kart -->
+    <div class="login-card">
+        <p class="login-heading">@(isTr ? "Giriş Yap" : "Sign In")</p>
+        <p class="login-sub">@(isTr ? "Devam etmek için hesabınıza giriş yapın." : "Sign in to your account to continue.")</p>
+
+        @if (hasError)
+        {
+            <div class="login-error">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                @(isTr ? "Kullanıcı adı veya şifre hatalı." : "Invalid username or password.")
+            </div>
+        }
+
+        <form method="post" asp-action="Login" asp-controller="Account"
+              asp-route-returnUrl="@returnUrl">
+            @Html.AntiForgeryToken()
+
+            <div class="lf-group">
+                <label class="lf-label" for="username">
+                    @(isTr ? "Kullanıcı Adı" : "Username")
+                </label>
+                <input id="username" name="username" type="text"
+                       class="lf-input" autocomplete="username"
+                       placeholder="@(isTr ? "Kullanıcı adınızı girin" : "Enter your username")"
+                       required autofocus />
+            </div>
+
+            <div class="lf-group">
+                <label class="lf-label" for="password">
+                    @(isTr ? "Şifre" : "Password")
+                </label>
+                <input id="password" name="password" type="password"
+                       class="lf-input" autocomplete="current-password"
+                       placeholder="••••••••"
+                       required />
+            </div>
+
+            <button type="submit" class="lf-submit">
+                @(isTr ? "Giriş Yap" : "Sign In")
+            </button>
+        </form>
+
+        <!-- Dil değiştirici -->
+        <div class="lang-row">
+            <a asp-controller="Language" asp-action="Set"
+               asp-route-culture="en"
+               asp-route-returnUrl="/Account/Login"
+               class="@(lang == "en" ? "lang-active" : "")">EN</a>
+            <span class="lang-sep">|</span>
+            <a asp-controller="Language" asp-action="Set"
+               asp-route-culture="tr"
+               asp-route-returnUrl="/Account/Login"
+               class="@(lang == "tr" ? "lang-active" : "")">TR</a>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,150 @@
+@model LicenseManagementSystem.ViewModels.MailLogViewModel
+@{
+    ViewData["Title"] = SharedLocalizer["Mail_DetailsTitle"];
+    var log = Model.Log;
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["Mail_DetailsTitle"]</h1>
+        <div class="page-subtitle">#@log.Id — <strong style="color:var(--color-gold);">@log.Reason</strong></div>
+    </div>
+    <a asp-action="Index" class="btn-outline-surface">@SharedLocalizer["Common_BackToList"]</a>
+</div>
+
+<div class="mail-detail-grid">
+
+    <!-- ── Sol: Meta bilgiler ── -->
+    <div class="detail-card">
+        <div class="detail-header">
+            <span style="font-size:0.75rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.1em;">
+                @SharedLocalizer["Mail_MetaTitle"]
+            </span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.CustomerName))
+        {
+            <div class="detail-field">
+                <span class="detail-field-label">@SharedLocalizer["Mail_ColCompany"]</span>
+                <span class="detail-field-value" style="font-weight:600;color:var(--color-gold);">@Model.CustomerName</span>
+            </div>
+        }
+
+        <div class="detail-field">
+            <span class="detail-field-label">@SharedLocalizer["Mail_ColTo"]</span>
+            <span class="detail-field-value mono-val">@log.To</span>
+        </div>
+
+        <div class="detail-field">
+            <span class="detail-field-label">@SharedLocalizer["Mail_ColReason"]</span>
+            <span class="mail-reason-chip">@log.Reason</span>
+        </div>
+
+        <div class="detail-field">
+            <span class="detail-field-label">@SharedLocalizer["Mail_ColSubject"]</span>
+            <span class="detail-field-value">@log.Subject</span>
+        </div>
+
+        <div class="detail-field">
+            <span class="detail-field-label">@SharedLocalizer["Mail_ColSentAt"]</span>
+            <span class="detail-field-value mono-val">@log.SentAt.ToString("dd.MM.yyyy HH:mm:ss")</span>
+        </div>
+
+        <div class="detail-field">
+            <span class="detail-field-label">@SharedLocalizer["Mail_ColStatus"]</span>
+            @if (log.IsSuccess)
+            {
+                <span class="badge-active badge-success-custom">✓ @SharedLocalizer["Mail_StatusSuccess"]</span>
+            }
+            else
+            {
+                <span class="badge-active badge-danger-custom">✗ @SharedLocalizer["Mail_StatusFailed"]</span>
+            }
+        </div>
+
+        @if (!string.IsNullOrEmpty(log.ErrorMessage))
+        {
+            <div class="detail-field">
+                <span class="detail-field-label">@SharedLocalizer["Mail_ErrorMsg"]</span>
+                <span class="detail-field-value" style="color:#ff6b6b;font-size:0.83rem;">@log.ErrorMessage</span>
+            </div>
+        }
+    </div>
+
+    <!-- ── Sağ: Önizleme ── -->
+    <div class="detail-card" style="overflow:hidden;padding:0;">
+        <div class="detail-header" style="padding:16px 20px;">
+            <span style="font-size:0.75rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.1em;">
+                @SharedLocalizer["Mail_PreviewTitle"]
+            </span>
+        </div>
+        <iframe id="mailPreview"
+                style="width:100%;min-height:620px;border:none;display:block;background:#f4f6f8;">
+        </iframe>
+    </div>
+
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        var iframe = document.getElementById('mailPreview');
+        var html   = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(log.HtmlBody));
+        var doc    = iframe.contentDocument || iframe.contentWindow.document;
+        doc.open();
+        doc.write(html);
+        doc.close();
+    })();
+</script>
+}
+
+<style>
+    .mail-detail-grid {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .detail-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 14px 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .detail-field:last-child { border-bottom: none; }
+
+    .detail-field-label {
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+    }
+    .detail-field-value {
+        font-size: 0.9rem;
+        color: var(--color-text-primary);
+        line-height: 1.5;
+        word-break: break-word;
+    }
+    .mono-val {
+        font-family: 'Courier New', monospace;
+        font-size: 0.82rem;
+    }
+
+    .mail-reason-chip {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 4px;
+        background: rgba(212,182,118,0.18);
+        color: var(--color-gold);
+        font-size: 0.78rem;
+        font-weight: 700;
+        width: fit-content;
+    }
+
+    @@media (max-width: 900px) {
+        .mail-detail-grid { grid-template-columns: 1fr; }
+    }
+</style>

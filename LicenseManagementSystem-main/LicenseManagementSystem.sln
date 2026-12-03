@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LicenseManagementSystem", "LicenseManagementSystem\LicenseManagementSystem.csproj", "{0B353689-3189-42C6-9BB0-F31A538FD118}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LicenseManagementSystem.Tests", "LicenseManagementSystem.Tests\LicenseManagementSystem.Tests.csproj", "{42E54949-8AA2-49D9-B271-E6D6DC3B86FB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0B353689-3189-42C6-9BB0-F31A538FD118}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0B353689-3189-42C6-9BB0-F31A538FD118}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0B353689-3189-42C6-9BB0-F31A538FD118}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0B353689-3189-42C6-9BB0-F31A538FD118}.Release|Any CPU.Build.0 = Release|Any CPU
+		{42E54949-8AA2-49D9-B271-E6D6DC3B86FB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{42E54949-8AA2-49D9-B271-E6D6DC3B86FB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{42E54949-8AA2-49D9-B271-E6D6DC3B86FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{42E54949-8AA2-49D9-B271-E6D6DC3B86FB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,67 @@
+@model IEnumerable<LicenseManagementSystem.ViewModels.VtysSqlReportItem>
+@{
+    ViewData["Title"] = SharedLocalizer["Nav_Reports"];
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["Nav_Reports"] — PostgreSQL 16</h1>
+        <div class="page-subtitle">Entity Framework olmadan doğrudan Npgsql ile çalıştırılan @Model.Count() ilişkisel SQL raporu</div>
+    </div>
+    <span class="badge-active badge-success-custom" style="padding:8px 14px;font-size:0.8rem;">
+        PostgreSQL 16 · Pure SQL
+    </span>
+</div>
+
+@foreach (var report in Model)
+{
+    <div class="card-dark mb-4">
+        <div class="card-dark-header" style="flex-wrap:wrap;gap:10px;">
+            <div>
+                <h2 class="card-dark-title">
+                    <span style="color:var(--color-gold);margin-right:8px;">@report.Code</span>
+                    @report.Title
+                </h2>
+                <div style="font-size:0.8rem;color:var(--color-text-muted);margin-top:3px;">@report.Description</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <span class="badge-active badge-warning-custom">@report.Category</span>
+                <span style="font-size:0.78rem;color:var(--color-text-muted);">@report.Rows.Count kayıt</span>
+            </div>
+        </div>
+        <div class="card-dark-body" style="padding:16px 20px;">
+            <pre style="background:rgba(6,20,39,0.75);border:1px solid var(--color-border);border-radius:8px;padding:12px 14px;color:#e6d5a8;font-size:0.78rem;overflow-x:auto;margin-bottom:16px;"><code>@report.SqlQuery</code></pre>
+
+            @if (!report.Rows.Any())
+            {
+                <div style="color:var(--color-text-muted);font-size:0.85rem;padding:8px 0;">Bu sorgu için kayıt dönmedi.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table-dark-custom">
+                        <thead>
+                            <tr>
+                                @foreach (var col in report.Columns)
+                                {
+                                    <th>@col</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in report.Rows)
+                            {
+                                <tr>
+                                    @foreach (var cell in row)
+                                    {
+                                        <td>@cell</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}

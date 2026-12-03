@@ -1,0 +1,106 @@
+@model IEnumerable<LicenseManagementSystem.ViewModels.MailLogViewModel>
+@{
+    ViewData["Title"] = SharedLocalizer["Mail_IndexTitle"];
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["Mail_IndexTitle"]</h1>
+        <div class="page-subtitle">@SharedLocalizer["Mail_IndexSubtitle"]</div>
+    </div>
+</div>
+
+<div class="card-dark">
+    <div class="card-dark-header">
+        <h2 class="card-dark-title">@SharedLocalizer["Mail_AllMails"]</h2>
+        <span style="font-size:0.8rem;color:var(--color-text-muted);">@Model.Count() @SharedLocalizer["Mail_Total"]</span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="48" height="48">
+                <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+            <p>@SharedLocalizer["Mail_NoRecords"]</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-dark-custom">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>@SharedLocalizer["Mail_ColCompany"]</th>
+                        <th>@SharedLocalizer["Mail_ColTo"]</th>
+                        <th>@SharedLocalizer["Mail_ColReason"]</th>
+                        <th>@SharedLocalizer["Mail_ColSentAt"]</th>
+                        <th>@SharedLocalizer["Mail_ColStatus"]</th>
+                        <th>@SharedLocalizer["Common_Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vm in Model)
+                    {
+                        <tr>
+                            <td style="color:var(--color-text-muted);font-size:0.78rem;">#@vm.Log.Id</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(vm.CustomerName))
+                                {
+                                    <span style="font-weight:600;color:var(--color-text);">@vm.CustomerName</span>
+                                }
+                                else
+                                {
+                                    <span style="color:var(--color-text-muted);font-size:0.8rem;">—</span>
+                                }
+                            </td>
+                            <td style="font-family:monospace;font-size:0.82rem;color:var(--color-text-muted);">@vm.Log.To</td>
+                            <td>
+                                <span class="mail-reason-chip">@vm.Log.Reason</span>
+                            </td>
+                            <td style="color:var(--color-text-muted);font-size:0.85rem;white-space:nowrap;">
+                                @vm.Log.SentAt.ToString("dd.MM.yyyy HH:mm")
+                            </td>
+                            <td>
+                                @if (vm.Log.IsSuccess)
+                                {
+                                    <span class="badge-active badge-success-custom">✓ @SharedLocalizer["Mail_StatusSuccess"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-active badge-danger-custom" title="@vm.Log.ErrorMessage">
+                                        ✗ @SharedLocalizer["Mail_StatusFailed"]
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <a asp-action="Details" asp-route-id="@vm.Log.Id"
+                                       class="btn-info-custom">@SharedLocalizer["Common_Details"]</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<style>
+    .mail-reason-chip {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 4px;
+        background: rgba(212,182,118,0.18);
+        color: var(--color-gold);
+        font-size: 0.75rem;
+        font-weight: 700;
+        max-width: 200px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+    }
+</style>

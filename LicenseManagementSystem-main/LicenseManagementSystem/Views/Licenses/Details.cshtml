@@ -1,0 +1,90 @@
+@model LicenseManagementSystem.Models.License
+@{
+    ViewData["Title"] = SharedLocalizer["Lic_DetailsTitle"];
+    var daysLeft = (Model.EndDate - DateTime.Today).Days;
+    var isExpiringSoon = Model.IsActive && daysLeft >= 0 && daysLeft <= 30;
+    var isExpired = Model.EndDate < DateTime.Today;
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["Lic_DetailsTitle"]</h1>
+        <div class="page-subtitle">@SharedLocalizer["Common_LicenseKey"] <strong style="color:var(--color-gold);">#@Model.LicenseId</strong></div>
+    </div>
+    <div style="display:flex;gap:10px;">
+        <a asp-action="Edit" asp-route-id="@Model.LicenseId" class="btn-gold btn-gold-sm">@SharedLocalizer["Common_Edit"]</a>
+        <a asp-action="Index" class="btn-outline-surface">@SharedLocalizer["Common_BackToList"]</a>
+    </div>
+</div>
+
+@if (isExpiringSoon)
+{
+    <div class="delete-warning mb-4" style="border-color:rgba(230,168,23,0.3);background:rgba(230,168,23,0.06);">
+        <svg style="color:var(--color-warning);width:22px;height:22px;" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+        <span style="color:var(--color-warning);font-size:0.875rem;font-weight:500;">
+            @SharedLocalizer["Lic_ExpiringWarning"] <strong>@daysLeft</strong> @SharedLocalizer["Lic_DaysLeft"]. @SharedLocalizer["Lic_ConsiderRenewing"]
+        </span>
+    </div>
+}
+
+<div class="detail-card">
+    <div class="detail-header">
+        <span style="font-size:0.75rem;color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.1em;">@SharedLocalizer["Lic_LicenseContract"]</span>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">@SharedLocalizer["Lic_LicenseID"]</div>
+        <div class="detail-value" style="color:var(--color-text-muted);">#@Model.LicenseId</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">@SharedLocalizer["Common_Customer"]</div>
+        <div class="detail-value" style="font-weight:600;">@Model.Customer.CustomerName</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">@SharedLocalizer["Common_Provider"]</div>
+        <div class="detail-value">@Model.Provider.ProviderName</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">@SharedLocalizer["Common_LicenseKey"]</div>
+        <div class="detail-value">
+            @if (!string.IsNullOrEmpty(Model.LicenseKey))
+            {
+                <span class="license-key-mono">@Model.LicenseKey</span>
+            }
+            else
+            {
+                <span style="color:var(--color-text-muted);">—</span>
+            }
+        </div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">@SharedLocalizer["Common_StartDate"]</div>
+        <div class="detail-value">@Model.StartDate.ToString("MMMM dd, yyyy")</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">@SharedLocalizer["Common_EndDate"]</div>
+        <div class="detail-value" style="color:@(isExpiringSoon ? "var(--color-warning)" : isExpired ? "var(--color-danger)" : "inherit");">
+            @Model.EndDate.ToString("MMMM dd, yyyy")
+            @if (isExpired)
+            {
+                <span class="badge-active badge-danger-custom" style="margin-left:10px;">@SharedLocalizer["Common_Expired"]</span>
+            }
+            else if (isExpiringSoon)
+            {
+                <span class="days-chip @(daysLeft <= 7 ? "days-critical" : "days-warning")" style="margin-left:10px;">@daysLeft @SharedLocalizer["Lic_DaysLeft"]</span>
+            }
+        </div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">@SharedLocalizer["Common_Status"]</div>
+        <div class="detail-value">
+            @if (Model.IsActive && !isExpired)
+            {
+                <span class="badge-active badge-success-custom">@SharedLocalizer["Common_Active"]</span>
+            }
+            else
+            {
+                <span class="badge-active badge-danger-custom">@SharedLocalizer["Common_Inactive"]</span>
+            }
+        </div>
+    </div>
+</div>

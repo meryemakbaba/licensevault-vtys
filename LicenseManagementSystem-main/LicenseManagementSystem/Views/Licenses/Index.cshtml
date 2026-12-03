@@ -1,0 +1,115 @@
+@model IEnumerable<LicenseManagementSystem.Models.License>
+@{
+    ViewData["Title"] = SharedLocalizer["Lic_IndexTitle"];
+    var today = DateTime.Today;
+    var threshold = today.AddDays(30);
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@SharedLocalizer["Lic_IndexTitle"]</h1>
+        <div class="page-subtitle">@SharedLocalizer["Lic_IndexSubtitle"]</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+        <a asp-action="ExportToExcel" class="btn-outline-surface" title="Excel'e Aktar">
+            <svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 7V3.5L18.5 9H13zM8.5 15.5l1.5-2 1.5 2H13l-2-2.8L13 10h-1.5L10 12l-1.5-2H7l2 2.7-2 2.8h1.5z"/></svg>
+            @SharedLocalizer["Common_ExportExcel"]
+        </a>
+        <a asp-action="Create" class="btn-gold">
+            <svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            @SharedLocalizer["Lic_NewBtn"]
+        </a>
+    </div>
+</div>
+
+<div class="card-dark">
+    <div class="card-dark-header">
+        <h2 class="card-dark-title">@SharedLocalizer["Lic_AllLicenses"]</h2>
+        <span style="font-size:0.8rem;color:var(--color-text-muted);">@Model.Count()</span>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+            <p>@SharedLocalizer["Lic_NoRecords"]</p>
+            <a asp-action="Create" class="btn-gold btn-gold-sm">@SharedLocalizer["Lic_NewBtn"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-dark-custom">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>@SharedLocalizer["Common_Customer"]</th>
+                        <th>@SharedLocalizer["Common_Provider"]</th>
+                        <th>@SharedLocalizer["Common_LicenseKey"]</th>
+                        <th>@SharedLocalizer["Common_StartDate"]</th>
+                        <th>@SharedLocalizer["Common_EndDate"]</th>
+                        <th>@SharedLocalizer["Common_Status"]</th>
+                        <th>@SharedLocalizer["Common_Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var license in Model)
+                    {
+                        var isExpiringSoon = license.IsActive && license.EndDate >= today && license.EndDate <= threshold;
+                        var isExpired = license.EndDate < today;
+                        <tr>
+                            <td style="color:var(--color-text-muted);font-size:0.78rem;">@license.LicenseId</td>
+                            <td style="font-weight:500;">@license.Customer.CustomerName</td>
+                            <td style="color:var(--color-text-muted);">@license.Provider.ProviderName</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(license.LicenseKey))
+                                {
+                                    <span class="license-key-mono">@license.LicenseKey</span>
+                                }
+                                else
+                                {
+                                    <span style="color:var(--color-text-muted);">—</span>
+                                }
+                            </td>
+                            <td style="color:var(--color-text-muted);">@license.StartDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <span style="color:@(isExpiringSoon ? "var(--color-warning)" : isExpired ? "var(--color-danger)" : "inherit");">
+                                    @license.EndDate.ToString("MMM dd, yyyy")
+                                </span>
+                                @if (isExpiringSoon)
+                                {
+                                    var days = (license.EndDate - today).Days;
+                                    <span class="days-chip @(days <= 7 ? "days-critical" : "days-warning")" style="margin-left:6px;">@days d</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!license.IsActive)
+                                {
+                                    <span class="badge-active badge-danger-custom">@SharedLocalizer["Common_Inactive"]</span>
+                                }
+                                else if (isExpired)
+                                {
+                                    <span class="badge-active badge-danger-custom">@SharedLocalizer["Common_Expired"]</span>
+                                }
+                                else if (isExpiringSoon)
+                                {
+                                    <span class="badge-active badge-warning-custom">@SharedLocalizer["Common_Expiring"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-active badge-success-custom">@SharedLocalizer["Common_Active"]</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <a asp-action="Details" asp-route-id="@license.LicenseId" class="btn-info-custom">@SharedLocalizer["Common_Details"]</a>
+                                    <a asp-action="Edit" asp-route-id="@license.LicenseId" class="btn-gold btn-gold-sm">@SharedLocalizer["Common_Edit"]</a>
+                                    <a asp-action="Delete" asp-route-id="@license.LicenseId" class="btn-danger-custom btn-danger-custom-sm">@SharedLocalizer["Common_Delete"]</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
